@@ -392,7 +392,7 @@ input[type=file] { max-width: 100%; font-size: 14px; }
      only supplies even partials of the upper one), or if it clearly out-sounds the lower note's fundamental */
   function pairUpper(res, m, thr) {
     const a = res.a;
-    if (m + 19 <= 108 && a[m + 19] >= thr - 8 && a[m + 19] >= a[m + 12] - 4.5 && a[m + 19] >= a[m + 18] - 1 && a[m + 19] >= a[m + 20 > 108 ? 108 : m + 20] - 1) return true;
+    if (m + 19 <= 108 && a[m + 19] >= thr - 10 && a[m + 19] >= a[m + 12] - 5.5 && a[m + 19] >= a[m + 18] - 1 && a[m + 19] >= a[m + 20 > 108 ? 108 : m + 20] - 1) return true;
     return a[m] >= a[m - 12] - 1;
   }
   /* true when what was heard is really the note an octave lower, with the target only ringing as its overtone */
@@ -719,7 +719,7 @@ input[type=file] { max-width: 100%; font-size: 14px; }
            struck. Accept the upper note when it is clearly sounding at least as strongly as the lower one's fundamental. */
         MIC.lastP = MIC.lastP || new Float64Array(128);
         [...tg].filter((m) => tg.has(m - 12) && !cand.includes(m)).forEach((m) => {
-          if (MIC.tl[m] >= 2 && res.a[m - 12] >= thr - 8 && pairUpper(res, m, thr) && now - MIC.lastP[m] > COOL) { MIC.lastP[m] = now; gameStrike(m, true); }
+          if ((MIC.tl[m] >= 2 || MIC.tc[m] >= 2) && res.a[m - 12] >= thr - 12 && pairUpper(res, m, thr) && now - MIC.lastP[m] > COOL) { MIC.lastP[m] = now; gameStrike(m, true); }
         });
       }
       if (now - (MIC.textAt || 0) > 120) {
