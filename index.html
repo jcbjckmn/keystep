@@ -354,17 +354,19 @@ input[type=file] { max-width: 100%; font-size: 14px; }
     }
     return { analyze };
   }
+  /* black keys sit between two white keys that are often ringing in sympathy or being played, so their neighbours blur the peak more */
+  const blackKey = (m) => [1, 3, 6, 8, 10].includes(m % 12);
   function isPresent(res, m, thr) {
-    const a = res.a[m], s = res.sup[m];
+    const a = res.a[m], s = res.sup[m], bk = blackKey(m) ? 4 : 0;
     if (a < thr || a < res.max - (m >= 72 ? 30 : 24)) return false;
     /* piano notes are narrow peaks; airflow and room noise are flat, so a peak must stand out from the pitches two steps either side */
-    if (m > 22 && m < 107 && a - Math.min(res.a[m - 2], res.a[m + 2]) < (m >= 72 ? 4 : 6)) return false;
+    if (m > 22 && m < 107 && a - Math.min(res.a[m - 2], res.a[m + 2]) < (bk ? 3 : m >= 72 ? 4 : 6)) return false;
     /* low rumble (wind, fans, handling noise) lives down here, so ask for a clearer note */
     if (m < 36 && a < thr + 6) return false;
     /* must also rise clearly above the room noise measured when the microphone started */
     if (typeof MIC !== 'undefined' && MIC.noise && a + res.fl < MIC.noise[m] + 12) return false;
-    if (m > 21 && a < res.a[m - 1]) return false;
-    if (m < 108 && a < res.a[m + 1]) return false;
+    if (m > 21 && a < res.a[m - 1] - bk) return false;
+    if (m < 108 && a < res.a[m + 1] - bk) return false;
     return m >= 72 || s >= thr - 8;
   }
   /* a real piano's fundamental can be weaker than its overtones on a small microphone (middle C then looks like the C above).
@@ -373,19 +375,20 @@ input[type=file] { max-width: 100%; font-size: 14px; }
     if (m < 40 || m + 19 > 108) return false;
     const a = res.a[m];
     if (a < thr - 12 || a < res.max - 30) return false;
-    if (a - Math.min(res.a[m - 2], res.a[m + 2]) < 4 || a < res.a[m - 1] || a < res.a[m + 1]) return false;
+    const bk = blackKey(m) ? 4 : 0;
+    if (a - Math.min(res.a[m - 2], res.a[m + 2]) < (bk ? 2 : 4) || a < res.a[m - 1] - bk || a < res.a[m + 1] - bk) return false;
     if (typeof MIC !== 'undefined' && MIC.noise && a + res.fl < MIC.noise[m] + 8) return false;
     return res.a[m + 19] >= thr - 4 && res.a[m + 12] >= thr - 4 && res.a[m + 7] < res.a[m + 19] - 6;
   }
   /* chords: several notes at once share the microphone's loudness, so each one is quieter and neighbouring notes blur the peak.
      When the song is waiting for 2+ notes together, each of them is checked with this gentler test. */
   function chordPresent(res, m, thr) {
-    const a = res.a[m], s = res.sup[m];
+    const a = res.a[m], s = res.sup[m], bk = blackKey(m) ? 4 : 0;
     if (a < thr - 8 || a < res.max - 34) return false;
-    if (m > 22 && m < 107 && a - Math.min(res.a[m - 2], res.a[m + 2]) < 3) return false;
+    if (m > 22 && m < 107 && a - Math.min(res.a[m - 2], res.a[m + 2]) < (bk ? 1 : 3)) return false;
     if (typeof MIC !== 'undefined' && MIC.noise && a + res.fl < MIC.noise[m] + 8) return false;
-    if (m > 21 && a < res.a[m - 1] - 1) return false;
-    if (m < 108 && a < res.a[m + 1] - 1) return false;
+    if (m > 21 && a < res.a[m - 1] - 1 - bk) return false;
+    if (m < 108 && a < res.a[m + 1] - 1 - bk) return false;
     return m >= 72 || s >= thr - 14;
   }
   /* upper note of an octave pair: it is really being played if its OWN 3rd partial is there (the lower note alone
