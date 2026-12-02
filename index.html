@@ -400,6 +400,16 @@ input[type=file] { max-width: 100%; font-size: 14px; }
     if (m < 108 && a < res.a[m + 1] - 1 - bk) return false;
     return m >= 72 || s >= thr - 14;
   }
+  /* the song is waiting for 2+ notes at once and we know exactly which: each note only has to stand clearly above the noise.
+     Two notes share the microphone and a chord's notes sit close together, so peak sharpness and neighbours are barely checked. */
+  function chordTarget(res, m, thr) {
+    const a = res.a[m];
+    if (a < thr - 10 || a < res.max - 38) return false;
+    if (typeof MIC !== 'undefined' && MIC.noise && a + res.fl < MIC.noise[m] + 6) return false;
+    if (m > 21 && a < res.a[m - 1] - 3) return false;
+    if (m < 108 && a < res.a[m + 1] - 3) return false;
+    return true;
+  }
   /* upper note of an octave pair: it is really being played if its OWN 3rd partial is there (the lower note alone
      only supplies even partials of the upper one), or if it clearly out-sounds the lower note's fundamental */
   function pairUpper(res, m, thr) {
@@ -701,9 +711,12 @@ input[type=file] { max-width: 100%; font-size: 14px; }
       MIC.tc[m] = (isPresent(res, m, thr - 4) || weakFund(res, m, thr)) ? MIC.tc[m] + 1 : 0;
       MIC.tl = MIC.tl || new Int16Array(128); MIC.last3 = MIC.last3 || new Float64Array(128);
       MIC.tl[m] = chordPresent(res, m, thr) ? MIC.tl[m] + 1 : 0;
+      MIC.tk = MIC.tk || new Int16Array(128); MIC.last4 = MIC.last4 || new Float64Array(128);
+      MIC.tk[m] = chordTarget(res, m, thr) ? MIC.tk[m] + 1 : 0;
+      if (MIC.tk[m] >= 2 && a - lo >= RISE - 3 && now - MIC.last4[m] > COOL) { strikes3.push(m); MIC.last4[m] = now; }
       /* when did this pitch start sounding? (used to accept a note that appears right after the song asks for it, even if it never 'rises') */
       MIC.since = MIC.since || new Float64Array(128); MIC.pr = MIC.pr || new Uint8Array(128);
-      const prNow = MIC.tc[m] > 0 || MIC.tl[m] > 0 ? 1 : 0;
+      const prNow = MIC.tc[m] > 0 || MIC.tl[m] > 0 || (MIC.tk && MIC.tk[m] > 0) ? 1 : 0;
       if (prNow && !MIC.pr[m]) MIC.since[m] = now;
       MIC.pr[m] = prNow;
       if (MIC.tl[m] >= 2 && a - lo >= RISE - 2 && now - MIC.last3[m] > COOL) { strikes3.push(m); MIC.last3[m] = now; }
@@ -730,7 +743,7 @@ input[type=file] { max-width: 100%; font-size: 14px; }
         /* quick passages and chords: a note that began sounding right after the song asked for it, and is steady, counts even when
            it did not rise much (the previous note or the other chord notes were still ringing, which hides the jump) */
         [...tg].forEach((m) => {
-          if (cand.includes(m) || !(MIC.tl[m] >= 3 || MIC.tc[m] >= 3) || now - MIC.lastS[m] <= 350) return;
+          if (cand.includes(m) || !(MIC.tl[m] >= 3 || MIC.tc[m] >= 3 || (tg.size >= 2 && MIC.tk[m] >= 2)) || now - MIC.lastS[m] <= 350) return;
           if (MIC.since[m] < MIC.pendAt[m] - 90) return;
           if (isExplained(res, others, m) || octaveLow(res, m, tg, thr)) return;
           MIC.lastS[m] = now; gameStrike(m, true);
