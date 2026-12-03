@@ -16,7 +16,7 @@
 /* Direction: a quiet instrument panel for a practice room, graphite neutrals with one brass accent. Color is kept for the moments: the falling tiles
    (right hand coral, left hand teal) and the key to press next, which glows brass. */
 :root {
-  --bg: #f4f4f5; --surface: #ffffff; --fg: #1a1c20; --muted: #5b5f67; --faint: #6c7078; --line: rgba(26,28,32,.12); --step: #e9e9ec;
+  --bg: #f4f4f5; --surface: #ffffff; --fg: #1a1c20; --muted: #5b5f67; --faint: #6c7078; --line: rgba(26,28,32,.12); --step: #e9e9ec; --ctl: rgba(26,28,32,.5);
   --accent: #b8830f; --accent-ink: #1f1500; --accent-soft: #efeff1;
   --hint: #d9a21b; --hint-ink: #2b1f00; --good: #2c7d50; --bad: #c0352b;
   --frame: #15171a; --key-w: #fbfbf9; --key-edge: #b4b5b8; --key-b: #17181b; --key-ink: #6c7078;
@@ -28,7 +28,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #101113; --surface: #18191c; --fg: #ececee; --muted: #a0a4ac; --faint: #8b8f97; --line: rgba(236,236,238,.11); --step: #26282c;
+    --bg: #101113; --surface: #18191c; --fg: #ececee; --muted: #a0a4ac; --faint: #8b8f97; --line: rgba(236,236,238,.11); --step: #26282c; --ctl: rgba(236,236,238,.45);
     --accent: #e0aa2d; --accent-ink: #1f1500; --accent-soft: #232427;
     --hint: #f0bf3a; --hint-ink: #2b1f00; --good: #5fcb8a; --bad: #ff7f72;
     --frame: #0a0b0c; --key-w: #f1f1ee; --key-edge: #7b7d82; --key-b: #131416; --key-ink: #6c7078;
@@ -38,7 +38,7 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #101113; --surface: #18191c; --fg: #ececee; --muted: #a0a4ac; --faint: #8b8f97; --line: rgba(236,236,238,.11); --step: #26282c;
+  --bg: #101113; --surface: #18191c; --fg: #ececee; --muted: #a0a4ac; --faint: #8b8f97; --line: rgba(236,236,238,.11); --step: #26282c; --ctl: rgba(236,236,238,.45);
   --accent: #e0aa2d; --accent-ink: #1f1500; --accent-soft: #232427;
   --hint: #f0bf3a; --hint-ink: #2b1f00; --good: #5fcb8a; --bad: #ff7f72;
   --frame: #0a0b0c; --key-w: #f1f1ee; --key-edge: #7b7d82; --key-b: #131416; --key-ink: #6c7078;
@@ -94,14 +94,14 @@ button, select, input { font: inherit; color: inherit; }
 .btn.primary { background: var(--hint); color: var(--hint-ink); border-color: transparent; font-weight: 600; }
 .btn.primary:hover { background: var(--hint); filter: brightness(1.05); }
 .inl { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 15px; }
-.inl input[type=range] { accent-color: var(--accent); width: 110px; }
+.inl input[type=range] { accent-color: var(--accent); width: 110px; height: 28px; margin: 0; }
 .inl output { min-width: 2.4ch; font-variant-numeric: tabular-nums; }
-select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; max-width: 100%; color: var(--fg); }
-.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+select { background: var(--surface); border: 1px solid var(--ctl); border-radius: 8px; padding: 8px 10px; min-height: 40px; max-width: 100%; color: var(--fg); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--ctl); border-radius: 10px; overflow: hidden; }
 .seg label { padding: 10px 14px; font-size: 15px; font-weight: 500; cursor: pointer; color: var(--muted); }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label:has(input:checked) { background: var(--step); color: var(--fg); }
-.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--fg); outline-offset: -2px; }
 .feed { min-height: 1.5em; font-weight: 500; white-space: pre-line; }
 #gStatus:empty { display: none; }
 .feed.good { color: var(--good); }
@@ -135,15 +135,16 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .addp { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 12px; }
 .stack { display: grid; gap: 12px; }
 .fld { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
-.fld input[type=text], .fld input[type=number], .fld textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--fg); width: 100%; }
+.fld input[type=text], .fld input[type=number], .fld textarea { background: var(--surface); border: 1px solid var(--ctl); border-radius: 8px; padding: 8px 10px; color: var(--fg); width: 100%; }
 .fld input[type=number] { max-width: 140px; }
-.inl input[type=text] { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--fg); width: 90px; }
+.inl input[type=text] { background: var(--surface); border: 1px solid var(--ctl); border-radius: 8px; padding: 6px 8px; color: var(--fg); width: 90px; }
 .fld textarea { min-height: 76px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
 input[type=file] { max-width: 100%; font-size: 14px; }
 .scroll { overflow-x: auto; border-radius: 16px; background: var(--frame); }
 #cv { display: block; touch-action: pan-x; user-select: none; -webkit-user-select: none; }
 .help { color: var(--faint); font-size: 13px; }
 @media (hover: none) { .help.kbd { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } }
 @media (max-width: 480px) { .panel { padding: 14px; } .big { font-size: 42px; } .tab { padding: 10px 12px; } .sub { font-size: 13px; } }
 </style>
 
